@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Free browser teleprompter with a phone remote. Landing, guides and rooms on one Cloudflare Worker.",
+  "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && wrangler dev",

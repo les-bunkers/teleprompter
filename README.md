@@ -101,3 +101,7 @@ Body text uses [Allo](public/fonts/allo-OFL.txt) (SIL Open Font License, include
 ## Origin
 
 Started as a port of the Windows teleprompter used in the Les Bunkers studios, first to Python + aiohttp, then to a Cloudflare Worker with one Durable Object per room. Features from the studio version were merged in, minus voice follow, dictation and the hardware pedal bridges.
+
+## License
+
+[MIT](LICENSE), © 2026 Les Bunkers. Use, change and ship it, commercially too; keep the copyright notice and license text with any copy. The Allo font keeps its own [SIL Open Font License](public/fonts/allo-OFL.txt).
