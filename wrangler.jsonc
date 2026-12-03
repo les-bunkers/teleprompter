@@ -1,0 +1,26 @@
+{
+	// teleprompter.bunkers.studio: landing + guides (static, public/) and the
+	// teleprompter rooms (src/worker.js + one Durable Object per room).
+	// Build first (npm run build writes the landing, guides and sitemap into public/),
+	// then deploy (npm run deploy). See README.
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "teleprompter",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-05-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "none",
+		// App files are served only through a room URL (/<room>, /<room>/remote).
+		"run_worker_first": ["/_app/*"]
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+	"routes": [{ "pattern": "teleprompter.bunkers.studio/*", "zone_name": "bunkers.studio" }],
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true }
+}

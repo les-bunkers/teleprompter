@@ -1,0 +1,21 @@
+{
+  "name": "teleprompter",
+  "private": true,
+  "type": "module",
+  "description": "Free browser teleprompter with a phone remote. Landing, guides and rooms on one Cloudflare Worker.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && wrangler dev",
+    "deploy": "node scripts/build.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "marked": "^15.0.0",
+    "wrangler": "^4.40.0",
+    "yaml": "^2.6.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261129.1": true,
+    "esbuild@0.28.2": true,
+    "sharp@0.35.5": true
+  }
+}

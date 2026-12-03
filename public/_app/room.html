@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Teleprompter</title>
+    <meta name="robots" content="noindex, nofollow">
     <!-- Google Font: Instrument Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +91,7 @@
 
                 // Help modal
                 help_title: 'Aide',
+                about_link: 'Guides et conseils pour lire au t\u00e9l\u00e9prompteur',
                 keyboard_shortcuts: 'Raccourcis clavier',
                 mouse_controls: 'Contr\u00f4les souris',
                 url_parameters: 'Param\u00e8tres URL',
@@ -202,6 +204,7 @@
 
                 // Help modal
                 help_title: 'Help',
+                about_link: 'Guides and tips for reading a teleprompter',
                 keyboard_shortcuts: 'Keyboard Shortcuts',
                 mouse_controls: 'Mouse Controls',
                 url_parameters: 'URL Parameters',
@@ -259,7 +262,7 @@
             if (storedLang && translations[storedLang]) {
                 return storedLang;
             }
-            return 'fr'; // Default to French
+            return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
         }
 
         // Initialize language early
@@ -355,7 +358,7 @@
             font-family: var(--font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
             color: var(--text-color, #fafafa);
             letter-spacing: 0.02em;
-            white-space: pre-wrap;
+            white-space: normal;
             word-wrap: break-word;
         }
 
@@ -1250,6 +1253,14 @@
             pointer-events: none;
         }
 
+        #text-input p {
+            margin: 0 0 0.8em;
+        }
+
+        #text-input p:last-child {
+            margin-bottom: 0;
+        }
+
         #text-input b, #text-input strong {
             font-weight: 700;
         }
@@ -1569,6 +1580,22 @@
             margin-top: 6px;
         }
 
+        .help-about {
+            margin: 20px 0 0;
+            font-size: 0.9em;
+        }
+
+        .help-about a {
+            color: var(--text-primary);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 160ms ease-out;
+        }
+
+        .help-about a:hover {
+            color: #4caf50;
+        }
+
         .help-param {
             font-family: var(--font-mono);
             background: var(--bg-elevated);
@@ -1699,11 +1726,11 @@
                 </div>
                 <div class="shortcut-row">
                     <span class="keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd></span>
-                    <span data-i18n="scroll_position">Scroll position</span>
+                    <span data-i18n="speed">Speed</span>
                 </div>
                 <div class="shortcut-row">
                     <span class="keys"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span>
-                    <span data-i18n="speed">Speed</span>
+                    <span data-i18n="scroll_position">Scroll position</span>
                 </div>
                 <div class="shortcut-row">
                     <span class="keys"><kbd>+</kbd><kbd>-</kbd></span>
@@ -1993,11 +2020,11 @@
                     </div>
                     <div class="help-row">
                         <span class="help-key"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></span>
-                        <span class="help-action" data-i18n="scroll_position_action">Scroll position</span>
+                        <span class="help-action" data-i18n="adjust_speed_action">Adjust speed</span>
                     </div>
                     <div class="help-row">
                         <span class="help-key"><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span>
-                        <span class="help-action" data-i18n="adjust_speed_action">Adjust speed</span>
+                        <span class="help-action" data-i18n="scroll_position_action">Scroll position</span>
                     </div>
                     <div class="help-row">
                         <span class="help-key"><kbd>+</kbd> <kbd>-</kbd></span>
@@ -2049,6 +2076,7 @@
                 <div class="help-description" data-i18n="settings_panel_description">
                     Click the gear icon to access settings including font size, scroll speed, margins, line height, paragraph spacing, text alignment, and font family. Changes sync across all connected devices.
                 </div>
+                <p class="help-about"><a id="help-about-link" href="/" target="_blank" rel="noopener" data-i18n="about_link">Guides and tips for reading a teleprompter</a></p>
             </div>
         </div>
     </div>
@@ -2148,6 +2176,10 @@
         // DPI scale factor from URL (does not affect stored settings)
         let dpiScale = 1.0;
 
+        // Total scale() applied by updateViewportScale; needed to convert
+        // container CSS px to physical pixels for scroll snapping
+        let viewportScale = 1.0;
+
         // Mirror mode from URL (flips text horizontally for beam-splitter teleprompters)
         let mirrorMode = false;
 
@@ -2160,6 +2192,7 @@
         function updateViewportScale() {
             const autoScale = window.innerWidth / REFERENCE_WIDTH;
             const totalScale = autoScale * dpiScale;
+            viewportScale = totalScale;
 
             const el = elements.teleprompter;
             el.style.width = `${REFERENCE_WIDTH}px`;
@@ -2399,38 +2432,82 @@
 
         const client = new TeleprompterClient();
 
-        // Rich text paste handler
-        function sanitizeHtml(html) {
-            const allowedTags = ['b', 'strong', 'i', 'em', 'u', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'];
-            const div = document.createElement('div');
-            div.innerHTML = html;
+        // Canonical content model (must match server-side sanitize_html in teleprompter_state.psm1):
+        //   block tags : p, h1-h6, blockquote, ul, ol, li
+        //   inline tags: b, strong, i, em, u, br
+        // <div> (contenteditable's line wrapper) is converted to <p>. Everything else
+        // (span, font, styled wrappers...) is unwrapped so its text survives but its
+        // markup does not. This guarantees a stable save -> reopen round-trip.
+        const ALLOWED_BLOCK = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'ul', 'ol', 'li'];
+        const ALLOWED_INLINE = ['b', 'strong', 'i', 'em', 'u', 'br'];
+        const ALLOWED_TAGS = [...ALLOWED_BLOCK, ...ALLOWED_INLINE];
 
-            function clean(node) {
-                const nodesToRemove = [];
-                for (const child of node.childNodes) {
-                    if (child.nodeType === Node.ELEMENT_NODE) {
-                        const tagName = child.tagName.toLowerCase();
-                        if (!allowedTags.includes(tagName)) {
-                            nodesToRemove.push(child);
-                        } else {
-                            // Remove all attributes
-                            while (child.attributes.length > 0) {
-                                child.removeAttribute(child.attributes[0].name);
-                            }
-                            clean(child);
-                        }
-                    }
+        // Sanitize + normalize raw HTML into the canonical model. Idempotent:
+        // sanitizeHtml(sanitizeHtml(x)) === sanitizeHtml(x).
+        function sanitizeHtml(html) {
+            const root = document.createElement('div');
+            root.innerHTML = html;
+            cleanNode(root);
+            return normalizeDom(root);
+        }
+
+        function cleanNode(node) {
+            const toUnwrap = [];
+            for (const child of Array.from(node.childNodes)) {
+                if (child.nodeType === Node.COMMENT_NODE) {
+                    child.remove();
+                    continue;
                 }
-                for (const n of nodesToRemove) {
-                    while (n.firstChild) {
-                        n.parentNode.insertBefore(n.firstChild, n);
+                if (child.nodeType !== Node.ELEMENT_NODE) {
+                    continue;
+                }
+                const tag = child.tagName.toLowerCase();
+                if (tag === 'div') {
+                    // contenteditable line wrapper -> paragraph
+                    const p = document.createElement('p');
+                    while (child.firstChild) { p.appendChild(child.firstChild); }
+                    child.parentNode.replaceChild(p, child);
+                    cleanNode(p);
+                } else if (ALLOWED_TAGS.includes(tag)) {
+                    while (child.attributes.length > 0) {
+                        child.removeAttribute(child.attributes[0].name);
                     }
-                    n.parentNode.removeChild(n);
+                    cleanNode(child);
+                } else {
+                    toUnwrap.push(child);
                 }
             }
+            for (const n of toUnwrap) {
+                cleanNode(n);  // clean children before lifting them out
+                while (n.firstChild) { n.parentNode.insertBefore(n.firstChild, n); }
+                n.parentNode.removeChild(n);
+            }
+        }
 
-            clean(div);
-            return div.innerHTML;
+        function normalizeDom(root) {
+            // Drop block elements that carry neither text nor a <br> spacer
+            for (const el of Array.from(root.querySelectorAll(ALLOWED_BLOCK.join(',')))) {
+                if (!el.isConnected) { continue; }
+                const hasText = el.textContent.trim().length > 0;
+                const hasBr = el.querySelector('br') !== null;
+                if (!hasText && !hasBr) { el.remove(); }
+            }
+            // Collapse newline+indentation between tags (the phantom-blank-line source
+            // from pretty-printed docx/sample HTML). Inline spaces are preserved.
+            return root.innerHTML.replace(/>\r?\n\s*</g, '><').trim();
+        }
+
+        // Single plaintext -> canonical HTML converter (used by txt/rtf/sample/plain paste).
+        // Blank lines separate <p> paragraphs; single newlines become <br>.
+        function plaintextToHtml(text) {
+            const esc = (s) => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+            return text
+                .replace(/\r\n/g, '\n')
+                .split(/\n{2,}/)
+                .map((p) => p.trim())
+                .filter((p) => p.length > 0)
+                .map((p) => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>')
+                .join('');
         }
 
         // Local storage functions
@@ -2604,7 +2681,15 @@
         }
 
         function updateScrollDisplay() {
-            elements.textContainer.style.setProperty('--scroll-offset', `${-localScrollPosition}px`);
+            // Snap to whole physical pixels: fractional offsets on the composited
+            // text layer get bilinearly resampled by the GPU, which shows as
+            // shimmer/blur while scrolling. One CSS px in #text-container maps to
+            // viewportScale * devicePixelRatio physical pixels.
+            const physicalPerCssPx = (window.devicePixelRatio || 1) * viewportScale;
+            const snapped = physicalPerCssPx > 0
+                ? Math.round(localScrollPosition * physicalPerCssPx) / physicalPerCssPx
+                : localScrollPosition;
+            elements.textContainer.style.setProperty('--scroll-offset', `${-snapped}px`);
         }
 
         // Animation loop
@@ -2612,7 +2697,8 @@
             if (!lastAnimationTime) {
                 lastAnimationTime = currentTime;
             }
-            const deltaTime = (currentTime - lastAnimationTime) / 1000;
+            // Cap delta so a dropped/throttled frame can't lurch the text forward
+            const deltaTime = Math.min((currentTime - lastAnimationTime) / 1000, 0.1);
             lastAnimationTime = currentTime;
 
             // Handle smooth scrolling toward target (from wheel events)
@@ -2819,7 +2905,10 @@
         }
 
         function saveText() {
-            const text = elements.textInput.innerHTML;
+            // Normalize the editor's raw contenteditable markup into the canonical
+            // model BEFORE storing/sending, so local, localStorage, server and display
+            // all hold identical HTML (no save -> reopen drift).
+            const text = sanitizeHtml(elements.textInput.innerHTML);
             state.text = text;
             updateDisplay();
             saveToLocalStorage();
@@ -2856,9 +2945,7 @@
             try {
                 if (ext === 'txt') {
                     const text = await file.text();
-                    // Convert plain text to HTML (preserve line breaks)
-                    const htmlText = text.replace(/\n/g, '<br>');
-                    state.text = htmlText;
+                    state.text = plaintextToHtml(text);
                 } else if (ext === 'docx') {
                     if (typeof mammoth === 'undefined') {
                         console.error('Mammoth.js not loaded');
@@ -2872,8 +2959,7 @@
                     const text = await file.text();
                     // Basic RTF to plain text conversion
                     const plainText = parseRtf(text);
-                    const htmlText = plainText.replace(/\n/g, '<br>');
-                    state.text = htmlText;
+                    state.text = plaintextToHtml(plainText);
                 }
 
                 updateDisplay();
@@ -2917,10 +3003,7 @@
             fetch(window.API_BASE + '/sample')
                 .then(r => { if (!r.ok) throw new Error('Failed to load sample'); return r.text(); })
                 .then(text => {
-                    const html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                        .replace(/\n\n/g, '</div><div><br></div><div>')
-                        .replace(/\n/g, '</div><div>');
-                    elements.textInput.innerHTML = '<div>' + html + '</div>';
+                    elements.textInput.innerHTML = plaintextToHtml(text);
                 })
                 .catch(err => console.error('Load sample failed:', err));
         }
@@ -3114,6 +3197,12 @@
         document.getElementById('close-edit-x').addEventListener('click', closeEditModal);
         document.getElementById('modal-load-sample-btn').addEventListener('click', loadSampleText);
 
+        // Tame execCommand so its output matches the canonical model:
+        //  - paragraphs wrap in <p> (not <div>, which only Chrome emits)
+        //  - bold/italic emit <b>/<i> tags, NOT styled <span> (which sanitize would strip)
+        try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* unsupported */ }
+        try { document.execCommand('styleWithCSS', false, false); } catch (e) { /* unsupported */ }
+
         // Format toolbar buttons
         document.getElementById('format-bold').addEventListener('click', formatBold);
         document.getElementById('format-italic').addEventListener('click', formatItalic);
@@ -3285,12 +3374,9 @@
                 const content = sanitizeHtml(html);
                 document.execCommand('insertHTML', false, content);
             } else if (text) {
-                // Convert plain text to HTML, preserving line breaks
+                // Convert plain text to canonical HTML, preserving line breaks
                 e.preventDefault();
-                const tempDiv = document.createElement('div');
-                tempDiv.textContent = text;
-                const content = tempDiv.innerHTML.replace(/\n/g, '<br>');
-                document.execCommand('insertHTML', false, content);
+                document.execCommand('insertHTML', false, plaintextToHtml(text));
             }
         });
 
@@ -3326,11 +3412,8 @@
                     // Use sanitized HTML
                     content = sanitizeHtml(html);
                 } else if (text) {
-                    // Convert plain text to HTML, preserving line breaks
-                    // Create a text node and extract its properly escaped content
-                    const tempDiv = document.createElement('div');
-                    tempDiv.textContent = text;
-                    content = tempDiv.innerHTML.replace(/\n/g, '<br>');
+                    // Convert plain text to canonical HTML, preserving line breaks
+                    content = plaintextToHtml(text);
                 }
 
                 if (content) {
@@ -3409,6 +3492,8 @@
 
             // Update html lang attribute
             document.documentElement.lang = currentLang;
+            const aboutLink = document.getElementById('help-about-link');
+            if (aboutLink) aboutLink.href = currentLang === 'fr' ? '/fr/guides/' : '/guides/';
 
             // Translate elements with data-i18n attribute (text content)
             document.querySelectorAll('[data-i18n]').forEach(el => {

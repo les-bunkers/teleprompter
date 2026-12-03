@@ -6,6 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Teleprompter Remote</title>
+    <meta name="robots" content="noindex, nofollow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,7 +81,7 @@
             if (urlLang && translations[urlLang]) return urlLang;
             const storedLang = localStorage.getItem('teleprompter_language');
             if (storedLang && translations[storedLang]) return storedLang;
-            return 'fr';
+            return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
         }
 
         currentLang = getInitialLanguage();
