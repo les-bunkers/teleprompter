@@ -7,10 +7,13 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && wrangler dev",
+    "test": "node --test",
     "deploy": "node scripts/build.mjs && wrangler deploy"
   },
   "devDependencies": {
+    "mammoth": "1.13.1",
     "marked": "^15.0.0",
+    "qrcode-generator": "1.4.4",
     "wrangler": "^4.40.0",
     "yaml": "^2.6.0"
   },

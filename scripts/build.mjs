@@ -4,7 +4,7 @@
 //
 // usage: node scripts/build.mjs
 
-import { mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -145,5 +145,11 @@ Disallow: /new
 Sitemap: ${SITE}/sitemap.xml
 `,
 );
+
+// Browser libraries the app loads on demand, served from our own domain.
+const VENDOR = join(PUBLIC, "assets", "app", "vendor");
+await mkdir(VENDOR, { recursive: true });
+await copyFile(join(ROOT, "node_modules", "qrcode-generator", "qrcode.js"), join(VENDOR, "qrcode.js"));
+await copyFile(join(ROOT, "node_modules", "mammoth", "mammoth.browser.min.js"), join(VENDOR, "mammoth.js"));
 
 console.log(`built ${urls.length} pages + 404, sitemap.xml, robots.txt`);

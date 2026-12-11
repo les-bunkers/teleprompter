@@ -1,0 +1,896 @@
+/* The prompter: the script (stage), the start page and editor (desk), the
+   control bar (hud) and the settings panel. */
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+body {
+	--panel-w: 0px;
+	--panel-h: min(56dvh, 520px);
+}
+
+/* ---------- stage ---------- */
+
+.stage {
+	position: fixed;
+	inset: 0 var(--panel-w) 0 0;
+	overflow: hidden;
+	background: #000;
+	cursor: pointer;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+body[data-hud="off"] .stage {
+	cursor: none;
+}
+/* Glass prompters reflect the screen, so the text (and only the text) flips */
+.stage.mirror {
+	scale: -1 1;
+}
+
+/* Laid out 1920 px wide on every screen, then scaled: same line breaks everywhere */
+.page {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1920px;
+	transform-origin: 0 0;
+}
+.flow {
+	position: absolute;
+	top: 40%; /* the reading line, same value in room.js */
+	left: var(--margin-left, 10%);
+	right: var(--margin-right, 10%);
+	will-change: transform;
+}
+.script {
+	position: relative;
+	z-index: 1;
+	font-family: var(--font, var(--sans));
+	font-size: var(--font-size, 88px);
+	line-height: var(--line-height, 1.5);
+	text-align: var(--align, left);
+	color: var(--ink-text, #fff);
+	overflow-wrap: break-word;
+}
+.script > * {
+	margin: 0 0 calc(var(--paragraph, 1) * 1em);
+}
+.script > :last-child {
+	margin-bottom: 0;
+}
+.script h1 {
+	font-size: 1.25em;
+	line-height: 1.25;
+}
+.script h2 {
+	font-size: 1.12em;
+	line-height: 1.3;
+}
+.script :is(h3, h4, h5, h6) {
+	font-size: 1em;
+}
+.script :is(ul, ol) {
+	padding-left: 1.2em;
+	text-align: left;
+}
+.script blockquote {
+	padding-left: 0.8em;
+	opacity: 0.85;
+}
+.script .cue {
+	opacity: 0.5;
+	font-style: italic;
+}
+.blob {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	overflow: visible;
+	pointer-events: none;
+}
+.blob path {
+	fill: rgba(76, 175, 80, 0.3);
+}
+
+.marker {
+	position: absolute;
+	top: 40%;
+	left: max(20px, calc(var(--margin-left, 10%) - 56px));
+	width: 10px;
+	height: calc(var(--font-size, 88px) * var(--line-height, 1.5));
+	border-radius: 5px;
+	background: var(--green);
+}
+
+.progress {
+	position: absolute;
+	inset: 0 0 auto;
+	height: 4px;
+	background: rgba(248, 249, 250, 0.1);
+}
+.progress i {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: var(--green);
+	transform: scaleX(0);
+	transform-origin: 0 0;
+}
+.time {
+	position: absolute;
+	top: calc(20px + env(safe-area-inset-top));
+	right: calc(24px + env(safe-area-inset-right));
+	padding: 4px 10px;
+	border-radius: 7px;
+	background: rgba(0, 0, 0, 0.6);
+	font: 600 1.125rem/1.3 var(--sans);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-3);
+}
+
+/* ?hud=0: nothing but the script */
+body[data-chrome="0"] :is(.marker, .progress, .time, .desk, .hud-wrap) {
+	display: none;
+}
+.waiting {
+	position: absolute;
+	inset: 0;
+	display: none;
+	place-content: center;
+	gap: 6px;
+	text-align: center;
+	font-size: 1.25rem;
+	color: var(--text-3);
+}
+.waiting b {
+	font-size: 1.5rem;
+	color: var(--text);
+}
+body[data-chrome="0"][data-view="desk"] .waiting {
+	display: grid;
+}
+
+/* ---------- control bar ---------- */
+
+.hud-wrap {
+	position: fixed;
+	inset: auto var(--panel-w) 0 0;
+	z-index: 20;
+	padding: 90px max(16px, env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom));
+	background: linear-gradient(to top, #000 34%, transparent);
+	container: hud / inline-size;
+	pointer-events: none;
+	transition:
+		opacity var(--t-out) var(--ease),
+		translate var(--t-out) var(--ease),
+		visibility var(--t-out);
+}
+body[data-hud="off"] .hud-wrap,
+body:not([data-view="read"]) .hud-wrap {
+	opacity: 0;
+	translate: 0 12px;
+	visibility: hidden;
+}
+.hud {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 1240px;
+	margin-inline: auto;
+	padding: 10px;
+	border-radius: 18px;
+	background: #16242f;
+	box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.8);
+	pointer-events: auto;
+	cursor: default;
+}
+.hud-gap {
+	flex: 1 1 0;
+}
+.hud-group {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.hud-transport {
+	gap: 8px;
+}
+.hud-play {
+	min-width: 124px;
+	height: 44px;
+	padding: 0 20px 0 14px;
+	font-size: 1.0625rem;
+}
+.hud-play .i {
+	width: 26px;
+	height: 26px;
+}
+.hud-play .i-pause,
+body.active .hud-play .i-play {
+	display: none;
+}
+body.active .hud-play .i-pause {
+	display: block;
+}
+/* Both words take the same room: the bar does not shift on every press */
+.hud-play .lbl {
+	display: grid;
+}
+.hud-play .lbl > span {
+	grid-area: 1 / 1;
+}
+.hud-play .l-pause,
+body.active .hud-play .l-play {
+	visibility: hidden;
+}
+body.active .hud-play .l-pause {
+	visibility: visible;
+}
+
+.stepper {
+	display: flex;
+	align-items: center;
+	border-radius: 8px;
+	background: var(--raise);
+}
+.stepper .b {
+	width: 44px;
+	padding: 0;
+}
+.stepper-value {
+	display: grid;
+	justify-items: center;
+	min-width: 88px;
+	line-height: 1.15;
+}
+.stepper-value b {
+	font: 700 1.0625rem/1.15 var(--sans);
+	font-variant-numeric: tabular-nums;
+}
+.stepper-value span {
+	font-size: 0.8125rem;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-3);
+}
+
+/* While voice follow runs, the speed control gives its place to the mic */
+.voice-chip {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	height: 44px;
+	min-width: 176px;
+	padding: 0 16px 0 14px;
+	border-radius: 9px;
+	background: rgba(76, 175, 80, 0.16);
+	font-weight: 600;
+	font-size: 0.9375rem;
+	color: #b7ecb9;
+	white-space: nowrap;
+}
+.meter {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	height: 22px;
+}
+.meter i {
+	width: 4px;
+	height: calc(5px + 17px * min(1, var(--level, 0) * var(--k, 1)));
+	border-radius: 2px;
+	background: var(--green-hi);
+	transition: height 110ms linear;
+}
+.meter i:nth-child(1) {
+	--k: 0.55;
+}
+.meter i:nth-child(3) {
+	--k: 0.75;
+}
+.phone-dot {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 8px;
+	height: 8px;
+}
+
+/* ---------- desk: start page and editor ---------- */
+
+.desk {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	background:
+		radial-gradient(44% 60% at 104% 0%, rgba(60, 175, 120, 0.2), transparent 70%) no-repeat,
+		radial-gradient(30% 50% at 0% 40%, rgba(70, 120, 135, 0.2), transparent 70%) no-repeat,
+		var(--ground);
+	transition:
+		opacity var(--t-out) var(--ease),
+		visibility var(--t-out);
+}
+body:not([data-view="desk"]) .desk {
+	opacity: 0;
+	visibility: hidden;
+}
+.desk-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: clamp(32px, 4.5vw, 80px);
+	min-height: 0;
+	width: 100%;
+	max-width: 1480px;
+	margin-inline: auto;
+	padding: calc(clamp(20px, 4.4vh, 52px) + env(safe-area-inset-top)) max(20px, 3.4vw, env(safe-area-inset-right)) calc(clamp(20px, 3.4vh, 40px) + env(safe-area-inset-bottom)) max(20px, 3.4vw, env(safe-area-inset-left));
+}
+.desk-main {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	container: desk / inline-size;
+}
+@container desk (max-width: 860px) {
+	.count {
+		display: none;
+	}
+}
+@container desk (max-width: 560px) {
+	.editor-bar .b-label {
+		width: 44px;
+		padding: 0;
+	}
+	.editor-bar .b-label span {
+		display: none;
+	}
+}
+/* Title, language and close share one row: the start page has no header */
+.desk-top {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 48px;
+	margin-bottom: var(--top-gap);
+}
+.desk-main,
+.desk-side {
+	--top-gap: clamp(14px, 2.4vh, 24px);
+}
+.desk-title {
+	margin-right: auto;
+	font: 700 clamp(1.9rem, 3vw, 2.9rem) / 1 var(--display);
+	text-transform: uppercase;
+	letter-spacing: 0.01em;
+}
+.notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 8px 8px 0;
+	padding: 12px 16px;
+	border-radius: 6px;
+	background: rgba(255, 196, 107, 0.14);
+	color: #ffdca6;
+	font-weight: 600;
+}
+.editor {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+	border-radius: 14px;
+	background: var(--screen);
+	box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+	transition: box-shadow var(--t-out) var(--ease);
+}
+@media (hover: hover) {
+	.editor:hover {
+		box-shadow:
+			0 30px 60px -30px rgba(0, 0, 0, 0.7),
+			0 0 0 1px rgba(248, 249, 250, 0.14);
+		transition-duration: var(--t-in);
+	}
+}
+.editor:focus-within {
+	box-shadow:
+		0 30px 60px -30px rgba(0, 0, 0, 0.7),
+		0 0 0 2px rgba(76, 175, 80, 0.55);
+	transition-duration: var(--t-in);
+}
+.editor-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--line);
+}
+.editor-bar .sep {
+	flex: none;
+	width: 1px;
+	height: 22px;
+	margin: 0 8px;
+	background: var(--line);
+}
+.editor-bar .i {
+	width: 18px;
+	height: 18px;
+}
+.count {
+	min-width: 0;
+	margin-left: auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: 0 12px;
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-3);
+	white-space: nowrap;
+}
+.editor .editor-text {
+	flex: 1 1 0;
+	padding: clamp(18px, 3vh, 32px) clamp(20px, 2.6vw, 40px) 40px;
+}
+.desk-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding-top: clamp(14px, 2.4vh, 22px);
+}
+.desk-foot .hint {
+	flex: 1 1 260px;
+	margin-left: 10px;
+	max-width: 56ch;
+	font-size: 0.9375rem;
+	color: var(--text-3);
+	text-wrap: pretty;
+}
+
+.desk-side {
+	align-self: start;
+	display: grid;
+	justify-items: start;
+	padding-top: calc(48px + var(--top-gap));
+}
+.qr {
+	width: 188px;
+	height: 188px;
+	padding: 14px;
+	border-radius: 14px;
+	background: #f8f9fa;
+	box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.7);
+}
+.qr svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.desk-side h2 {
+	margin-top: 22px;
+	font: 700 1.3125rem/1.25 var(--sans);
+	text-wrap: balance;
+}
+.desk-side p {
+	margin-top: 8px;
+	color: var(--text-2);
+	text-wrap: pretty;
+}
+.desk-side .phone-on,
+.pop .phone-on {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-weight: 600;
+	color: var(--green-text);
+}
+.desk-side .room-name,
+.pop .room-name {
+	margin-top: 22px;
+	font: 600 1.0625rem/1.3 var(--sans);
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+.desk-side .b,
+.pop-phone .b {
+	margin-top: 10px;
+}
+.desk-side .note {
+	margin-top: 12px;
+	font-size: 0.9375rem;
+	line-height: 1.45;
+	color: var(--text-3);
+}
+.desk-side .phone-here {
+	display: none;
+}
+
+/* ---------- popovers of the bar ---------- */
+
+.pop-phone .qr {
+	width: 200px;
+	height: 200px;
+	margin: 16px 0 4px;
+	box-shadow: none;
+}
+.keys {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 10px 18px;
+	margin: 16px 0 0;
+}
+.keys dt {
+	display: flex;
+	gap: 5px;
+}
+.keys dd {
+	margin: 0;
+	text-wrap: balance;
+	font-size: 0.9375rem;
+	color: var(--text-2);
+}
+kbd {
+	display: inline-grid;
+	place-items: center;
+	min-width: 30px;
+	height: 28px;
+	padding: 0 9px;
+	border-radius: 6px;
+	background: var(--screen);
+	font: 600 0.875rem/1 var(--sans);
+}
+
+/* Short screens: a smaller code, the note left out, so it clears the bar */
+@media (max-height: 760px), (max-width: 400px) {
+	.pop-phone .qr {
+		width: 148px;
+		height: 148px;
+		margin-top: 12px;
+		padding: 10px;
+	}
+	.pop-phone [data-t="roomNote"] {
+		display: none;
+	}
+}
+/* A phone on its side: the code beside the words */
+@media (max-height: 520px) {
+	.pop-phone:popover-open {
+		display: grid;
+		grid-template-columns: 148px minmax(0, 1fr);
+		align-content: start;
+		column-gap: 20px;
+		width: min(560px, calc(100vw - 32px));
+	}
+	.pop-phone > * {
+		grid-column: 2;
+	}
+	.pop-phone .qr {
+		grid-row: 1 / span 6;
+		grid-column: 1;
+		margin: 0;
+	}
+	.pop-phone h2 {
+		margin-top: 4px;
+	}
+}
+
+/* ---------- settings panel ---------- */
+
+.panel {
+	position: fixed;
+	inset: 0 0 0 auto;
+	z-index: 25;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	width: 380px;
+	background: var(--ground);
+	translate: 100% 0;
+	visibility: hidden;
+	transition:
+		translate var(--t-out) var(--ease),
+		visibility var(--t-out);
+}
+body[data-panel="on"] .panel {
+	translate: 0 0;
+	visibility: visible;
+}
+body[data-panel="on"] {
+	--panel-w: 380px;
+}
+.panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 14px 10px 24px;
+	border-bottom: 1px solid var(--line);
+}
+.panel-head h2 {
+	font: 700 1.3125rem/1.2 var(--sans);
+}
+.panel-body {
+	padding: 18px 24px calc(32px + env(safe-area-inset-bottom));
+	overflow-y: auto;
+}
+
+/* ---------- smaller screens ---------- */
+
+/* The bar answers to its own width: the settings panel takes 380 px of it */
+@container hud (max-width: 1230px) {
+	.hud .b-label {
+		width: 44px;
+		padding: 0;
+	}
+	.hud .b-label span {
+		display: none;
+	}
+}
+@container hud (max-width: 1040px) {
+	.hud-size {
+		display: none;
+	}
+}
+@container hud (max-width: 960px) {
+	.hud-help {
+		display: none;
+	}
+}
+/* Narrower: Play keeps its icon and everything stays on one row */
+@container hud (min-width: 740px) and (max-width: 880px) {
+	.hud {
+		gap: 6px;
+		padding: 8px;
+		border-radius: 16px;
+	}
+	#mode-voice > .i:first-child {
+		display: none;
+	}
+	.hud-play {
+		min-width: 56px;
+		padding: 0;
+	}
+	.hud-play .lbl {
+		display: none;
+	}
+	.hud-mode button {
+		padding: 0 10px;
+	}
+	.stepper-value {
+		min-width: 72px;
+	}
+}
+@container hud (max-width: 739px) {
+	.hud {
+		flex-wrap: wrap;
+	}
+	.hud-gap {
+		display: none;
+	}
+	.hud-mode {
+		flex: 1 0 100%;
+		order: 1;
+	}
+	.hud-mode button {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.hud-tools {
+		margin-left: auto;
+	}
+}
+@container hud (max-width: 620px) {
+	.hud {
+		display: grid;
+		grid-template-columns: minmax(140px, 1fr) minmax(0, max-content);
+		padding: 8px;
+		border-radius: 16px;
+	}
+	.hud-transport {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr);
+		gap: 8px;
+	}
+	.hud-play {
+		width: 100%;
+		min-width: 0;
+	}
+	.hud-mode {
+		grid-row: 2;
+		grid-column: 1 / -1;
+	}
+	.hud-tools {
+		grid-column: 1 / -1;
+		justify-content: space-around;
+		margin: 0;
+	}
+	.stepper-value {
+		min-width: 72px;
+	}
+	.voice-chip {
+		min-width: 0;
+		overflow: hidden;
+	}
+	#voice-status {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+@media (max-width: 940px) {
+	.desk-body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+		gap: 20px;
+	}
+	.desk-side {
+		grid-template-columns: 112px minmax(0, 1fr);
+		column-gap: 20px;
+		width: 100%;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.desk-side .qr {
+		grid-row: 1 / span 5;
+		width: 112px;
+		height: 112px;
+		padding: 8px;
+		border-radius: 10px;
+	}
+	.desk-side h2 {
+		margin-top: 0;
+	}
+	.desk-side .room-name {
+		margin-top: 8px;
+	}
+	.desk-side .note,
+	.desk-foot .hint {
+		display: none;
+	}
+	body[data-panel="on"] {
+		--panel-w: 0px;
+	}
+	/* The text keeps the top of the screen: that is what the settings change */
+	body[data-panel="on"] .stage {
+		bottom: var(--panel-h);
+	}
+	body[data-panel="on"] .hud-wrap {
+		visibility: hidden;
+	}
+	.panel {
+		inset: auto 0 0;
+		width: auto;
+		height: var(--panel-h);
+		border-radius: 18px 18px 0 0;
+		box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+		translate: 0 100%;
+	}
+}
+@media (max-width: 640px) {
+	.desk-title {
+		font-size: clamp(1.125rem, 6.2vw, 1.5rem);
+		white-space: nowrap;
+	}
+	/* Cancel is right below: one way out is enough on a phone */
+	#desk-x {
+		display: none;
+	}
+	.count {
+		display: none;
+	}
+	.editor .editor-text {
+		font-size: 1.125rem;
+	}
+	.desk-foot .b {
+		flex: 1 1 auto;
+		padding: 0 16px;
+		white-space: normal;
+		line-height: 1.2;
+	}
+	.desk-foot .b-go {
+		flex: 1 1 100%;
+	}
+	.desk-side {
+		padding-top: 20px;
+	}
+	.hud-wrap {
+		padding: 60px 8px calc(8px + env(safe-area-inset-bottom));
+	}
+	.time {
+		top: calc(14px + env(safe-area-inset-top));
+		right: calc(12px + env(safe-area-inset-right));
+		font-size: 1rem;
+	}
+}
+/* On a phone the QR code would be scanning itself: offer the remote instead */
+@media (max-width: 640px) and (pointer: coarse) {
+	.desk-side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.desk-side > :not(.phone-here) {
+		display: none;
+	}
+	.desk-side .phone-here {
+		display: inline-flex;
+		width: 100%;
+		height: 54px;
+		margin-top: 0;
+		padding: 0 16px;
+		white-space: normal;
+		line-height: 1.2;
+	}
+}
+@media (max-height: 640px) and (min-width: 941px) {
+	.desk-side .note {
+		display: none;
+	}
+	.desk-side .qr {
+		width: 148px;
+		height: 148px;
+	}
+}
+/* A phone on its side: the editor needs all the height there is */
+@media (max-height: 520px) {
+	.desk-top {
+		position: absolute;
+		top: 16px;
+		right: max(20px, 3.4vw, env(safe-area-inset-right));
+		margin: 0;
+		padding-right: 8px;
+	}
+	#desk-x:not([hidden]) {
+		display: inline-flex;
+	}
+	/* Over the editor's bar: the track needs a tone of its own there */
+	.desk-top .seg-sm {
+		background: var(--raise);
+	}
+	.desk-title,
+	.desk-side,
+	.desk-foot .hint {
+		display: none !important;
+	}
+	.desk-body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+		padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+	}
+	.editor-bar {
+		padding-right: 190px;
+	}
+	.count {
+		display: none;
+	}
+	.desk-foot {
+		padding-top: 10px;
+	}
+	.desk-foot .b-lg {
+		flex: 0 1 auto;
+		height: 46px;
+	}
+}
+/* A phone on its side: settings beside the text, not under it */
+@media (max-width: 940px) and (max-height: 520px) {
+	body[data-panel="on"] {
+		--panel-w: min(380px, 50vw);
+	}
+	body[data-panel="on"] .stage {
+		bottom: 0;
+	}
+	.panel {
+		inset: 0 0 0 auto;
+		width: min(380px, 50vw);
+		height: auto;
+		border-radius: 0;
+		box-shadow: none;
+		translate: 100% 0;
+	}
+}

@@ -9,6 +9,7 @@
 		const track = stage.querySelector("[data-track]");
 		const count = stage.querySelector("[data-count]");
 		const speedOut = stage.querySelector("[data-speed]");
+		const wpmOut = stage.querySelector("[data-wpm]");
 		const toggle = stage.querySelector('[data-act="toggle"]');
 		if (!script || !track) return;
 
@@ -33,6 +34,7 @@
 		let anchor = -1; // line kept on the reading line across relayouts; -1 = opening line
 		let last = 0;
 		let raf = 0;
+		let shown = -1;
 
 		const readY = () => script.clientHeight * 0.42;
 		const lineTop = (i) => lines[i].offsetTop - lines[0].offsetTop;
@@ -58,7 +60,12 @@
 			if (idx !== now || !lines[idx].classList.contains("is-now")) {
 				lines.forEach((el, i) => el.classList.toggle("is-now", i === idx));
 				now = idx;
-				if (count) count.textContent = `${(idx % total) + 1} / ${total}`;
+			}
+			// Time left, as on the real prompter
+			const left = Math.max(0, Math.ceil((pos0 + cycle - pos) / (row * 0.42 * speed)));
+			if (count && left !== shown) {
+				shown = left;
+				count.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 			}
 		}
 
@@ -111,7 +118,9 @@
 				anchor = target;
 				render();
 			}
-			if (speedOut) speedOut.textContent = `${speed.toFixed(1)}×`;
+			// The app's numbers: speed 65 reads at about 130 words a minute
+			if (speedOut) speedOut.textContent = String(Math.round((65 * speed) / 5) * 5);
+			if (wpmOut) wpmOut.textContent = wpmOut.dataset.wpm.replace("{n}", Math.round((130 * speed) / 5) * 5);
 			pulse();
 		});
 

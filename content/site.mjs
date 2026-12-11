@@ -46,6 +46,7 @@ export const copy = {
 			phoneBack: "Back",
 			phoneRoom: "vivid_squire_714",
 			speed: "Speed",
+			wpm: "{n} wpm",
 		},
 		steps: {
 			title: "From script to camera *in four moves*",
@@ -60,10 +61,10 @@ export const copy = {
 			title: "What it does",
 			items: [
 				{ key: "sync", title: "Every screen in step", body: "Open the same room on a second monitor or a tablet and both show the same text at the same position and speed. The text lays out on a 1920 px reference width, so a laptop and a 4K monitor break lines in the same place." },
-				{ key: "mirror", title: "Mirror mode for glass rigs", body: "Add ?mirror=1 to the room link and the whole page flips for a beam-splitter prompter." },
+				{ key: "mirror", title: "Mirror mode for glass rigs", body: "Flip the switch in the settings, or add ?mirror=1 to the room link, and the text reads the right way in beam-splitter glass." },
 				{ key: "obs", title: "Clean output for OBS and vMix", body: "Add ?hud=0 and every control disappears, ready to use as a browser source." },
 				{ key: "comfort", title: "Built for long reads", body: "Text up to 200 px, side margins, line height, paragraph spacing, alignment and a contrast setting that dims the text in a dark room." },
-				{ key: "keys", title: "Keyboard first", body: "Space plays and pauses, Up and Down change the speed, Left and Right step through the script, Esc goes back to the top, + and − change the size." },
+				{ key: "keys", title: "Keyboard first", body: "Space plays and pauses, Up and Down change the speed, Left and Right step through the script, Esc goes back to the top, + and − change the size, F fills the screen." },
 				{ key: "lang", title: "French and English", body: "The interface speaks both. The link you open decides, and you can switch at any time." },
 			],
 		},
@@ -72,7 +73,7 @@ export const copy = {
 			items: [
 				"A room is a public link: anyone who has it can read and change the script. Keep anything secret out of it.",
 				"Rooms are temporary. An hour after the last change, once every screen is closed, the room forgets the script. Keep the master copy in your own document.",
-				"This version scrolls at the speed you set. The one in my studios also follows the reader's voice; that part needs studio hardware and stays there.",
+				"Voice follow, where the prompter listens to you read and keeps your pace, is greyed out for now. Speech recognition is billed by the hour, so it only runs in my studios. Everywhere else, the text scrolls at the speed you set.",
 			],
 		},
 		studio: {
@@ -94,7 +95,7 @@ export const copy = {
 				{ q: "Is it really free?", a: "Yes. No account, no ads, no trial. Open the teleprompter and paste your script." },
 				{ q: "Does it work on a tablet or a phone?", a: "The prompter runs in any recent browser: laptop, tablet, monitor or phone. The remote page is made for phones." },
 				{ q: "Can two people use the same room?", a: "Yes. Everyone on the room link sees the same script and can control it, which is handy when someone else runs the scroll for you." },
-				{ q: "How do I mirror the text for a beam-splitter prompter?", a: "Add ?mirror=1 at the end of the room link on the prompter screen. The phone remote stays normal." },
+				{ q: "How do I mirror the text for a beam-splitter prompter?", a: "Turn on \"Mirror the text\" in the settings of the prompter screen, or add ?mirror=1 at the end of its room link. The phone remote stays normal." },
 				{ q: "Where is my script stored?", a: "In your room on Cloudflare's servers while you use it, and in your browser. The room erases it an hour after the last change once every screen is closed." },
 			],
 		},
@@ -174,6 +175,7 @@ export const copy = {
 			phoneBack: "Reculer",
 			phoneRoom: "vivid_squire_714",
 			speed: "Vitesse",
+			wpm: "{n} mots/min",
 		},
 		steps: {
 			title: "Du texte à la caméra *en quatre gestes*",
@@ -188,10 +190,10 @@ export const copy = {
 			title: "Ce qu'il fait",
 			items: [
 				{ key: "sync", title: "Tous les écrans au même endroit", body: "Ouvre la même salle sur un deuxième moniteur ou une tablette: même texte, même position, même vitesse. Le texte est mis en page sur une largeur de référence de 1920 px, donc un portable et un écran 4K coupent les lignes au même endroit." },
-				{ key: "mirror", title: "Mode miroir pour les vitres", body: "Ajoute ?mirror=1 au lien de la salle et toute la page se retourne pour un prompteur à vitre semi-réfléchissante." },
+				{ key: "mirror", title: "Mode miroir pour les vitres", body: "Active l'option dans les réglages, ou ajoute ?mirror=1 au lien de la salle, et le texte se lit à l'endroit dans la vitre du prompteur." },
 				{ key: "obs", title: "Une image propre pour OBS et vMix", body: "Ajoute ?hud=0 et tous les contrôles disparaissent: la page est prête comme source navigateur." },
 				{ key: "comfort", title: "Fait pour les longues lectures", body: "Texte jusqu'à 200 px, marges, interligne, espace entre les paragraphes, alignement et un réglage de contraste qui adoucit le texte dans une pièce sombre." },
-				{ key: "keys", title: "Tout au clavier", body: "Espace lance et arrête, Haut et Bas changent la vitesse, Gauche et Droite avancent ou reculent dans le texte, Échap revient au début, + et − changent la taille." },
+				{ key: "keys", title: "Tout au clavier", body: "Espace lance et arrête, Haut et Bas changent la vitesse, Gauche et Droite avancent ou reculent dans le texte, Échap revient au début, + et − changent la taille, F passe en plein écran." },
 				{ key: "lang", title: "Français et anglais", body: "L'interface parle les deux. Le lien que tu ouvres décide, et tu peux changer en tout temps." },
 			],
 		},
@@ -200,7 +202,7 @@ export const copy = {
 			items: [
 				"Une salle est un lien public: toute personne qui l'a peut lire et modifier le texte. Garde ce qui est secret ailleurs.",
 				"Les salles sont temporaires. Une heure après le dernier changement, quand tous les écrans sont fermés, la salle oublie le texte. Garde ta copie maîtresse dans ton propre document.",
-				"Cette version défile à la vitesse que tu choisis. Celle de mes studios suit aussi la voix de la personne qui lit; cette partie a besoin du matériel du studio et elle y reste.",
+				"Le suivi vocal, où le prompteur t'écoute lire et avance à ton rythme, est grisé pour l'instant. La reconnaissance vocale se paie à l'heure, alors il tourne seulement dans mes studios. Partout ailleurs, le texte défile à la vitesse que tu choisis.",
 			],
 		},
 		studio: {
@@ -222,7 +224,7 @@ export const copy = {
 				{ q: "C'est vraiment gratuit?", a: "Oui. Pas de compte, pas de pub, pas d'essai. Ouvre le téléprompteur et colle ton texte." },
 				{ q: "Est-ce que ça fonctionne sur une tablette ou un téléphone?", a: "Le prompteur tourne dans n'importe quel navigateur récent: portable, tablette, moniteur ou téléphone. La page télécommande est faite pour le téléphone." },
 				{ q: "Est-ce que deux personnes peuvent utiliser la même salle?", a: "Oui. Tout le monde sur le lien de la salle voit le même texte et peut le contrôler, pratique quand quelqu'un d'autre gère le défilement pour toi." },
-				{ q: "Comment inverser le texte pour un prompteur à vitre?", a: "Ajoute ?mirror=1 à la fin du lien de la salle sur l'écran du prompteur. La télécommande reste normale." },
+				{ q: "Comment inverser le texte pour un prompteur à vitre?", a: "Active « Inverser le texte » dans les réglages de l'écran du prompteur, ou ajoute ?mirror=1 à la fin de son lien. La télécommande reste normale." },
 				{ q: "Où est gardé mon texte?", a: "Dans ta salle, sur les serveurs de Cloudflare, pendant que tu l'utilises, et dans ton navigateur. La salle l'efface une heure après le dernier changement quand tous les écrans sont fermés." },
 			],
 		},

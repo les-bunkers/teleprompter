@@ -5,14 +5,14 @@ h1: "Installer un téléprompteur avec ton ordinateur et ton téléphone"
 lead: "Ce guide t'amène du premier clic jusqu'à l'enregistrement: ton texte sur un écran près de la caméra, ton téléphone comme télécommande. Il couvre aussi le mode miroir, OBS et vMix."
 slug: installer-un-teleprompteur-ordinateur-telephone
 alt: teleprompter-setup-laptop-phone
-updated: 2026-12-03
+updated: 2026-12-11
 faq:
   - q: "Est-ce que le téléprompteur en ligne est vraiment gratuit?"
     a: "Oui. Il n'y a pas de compte à créer et pas de publicité. Le code est ouvert et publié sur GitHub."
   - q: "Comment utiliser mon téléphone comme télécommande de téléprompteur?"
     a: "Ouvre une salle, puis scanne avec ton téléphone le code QR affiché sur le téléprompteur vide. Tu peux aussi ouvrir l'adresse de ta salle sur ton téléphone en ajoutant /remote après le nom de la salle."
   - q: "Est-ce que le téléprompteur suit ma voix?"
-    a: "Non. Cette version défile à la vitesse que tu choisis, et tu la contrôles avec ton téléphone ou le clavier."
+    a: "Seulement dans les studios Les Bunkers, pour l'instant. Ailleurs, le suivi vocal est grisé, parce que la reconnaissance vocale se paie à l'heure. Le texte défile alors à la vitesse que tu choisis, avec ton téléphone ou le clavier."
   - q: "Est-ce que mon texte reste privé?"
     a: "Ta salle est un lien public: toute personne qui a l'adresse peut y entrer. La salle est effacée une heure après le dernier changement, une fois que plus personne n'y est connecté."
 ---
@@ -33,7 +33,7 @@ Tant que le téléprompteur est vide, il affiche un code QR. Scanne-le avec l'ap
 
 Elle te permet de lancer et d'arrêter le défilement, de changer la vitesse, de reculer ou d'avancer d'un pas, de modifier le texte et d'ouvrir les réglages. Garde le téléphone dans ta main ou sur la table, hors du cadre.
 
-Si ton texte est déjà chargé et que le code QR n'est plus visible, ouvre l'adresse de ta salle sur ton téléphone et ajoute `/remote` après le nom de la salle.
+Si ton texte est déjà chargé, clique sur Téléphone dans la barre au bas du prompteur pour revoir le code QR.
 
 ## Étape 3: ajoute ton texte
 
@@ -65,13 +65,13 @@ Le texte se met en page à partir d'une largeur de référence de 1920 pixels. U
 
 ## Le mode miroir pour une vitre de prompteur
 
-Une vitre semi-réfléchissante reflète l'écran placé dessous, et le reflet inverse le texte. Ajoute `?mirror=1` à la fin de l'adresse de ta salle sur l'écran qui est sous la vitre. Si l'adresse contient déjà un `?`, ajoute plutôt `&mirror=1`.
+Une vitre semi-réfléchissante reflète l'écran placé dessous, et le reflet inverse le texte. Sur l'écran qui est sous la vitre, active « Inverser le texte » dans les réglages, ou ajoute `?mirror=1` à la fin de l'adresse de ta salle. Si l'adresse contient déjà un `?`, ajoute plutôt `&mirror=1`.
 
 Les paramètres d'adresse s'appliquent seulement à l'écran qui les utilise. Ton téléphone et tes autres écrans continuent d'afficher le texte à l'endroit.
 
 ## Le téléprompteur dans OBS ou vMix
 
-Si ton écran de prompteur est alimenté par OBS ou vMix, ajoute l'adresse de ta salle comme source navigateur, avec `?hud=0` à la fin. Ce paramètre cache les contrôles et donne une image propre, avec seulement le texte. `?hud=1` les fait réapparaître.
+Si ton écran de prompteur est alimenté par OBS ou vMix, ajoute l'adresse de ta salle comme source navigateur, avec `?hud=0` à la fin. Ce paramètre cache les contrôles et donne une image propre, avec seulement le texte. `?hud=1` les garde affichés en tout temps.
 
 Tu contrôles ensuite le défilement avec ton téléphone ou depuis un autre écran ouvert sur la même salle.
 
@@ -90,6 +90,7 @@ Sur l'ordinateur qui affiche le téléprompteur, le clavier et la souris suffise
 | Flèches Gauche et Droite | Reculer ou avancer d'un pas |
 | Échap | Retour au début |
 | + et − | Agrandir ou réduire le texte |
+| F | Plein écran |
 | Molette de la souris | Faire défiler le texte |
 
 La longueur du pas des flèches Gauche et Droite se règle dans les réglages.
@@ -100,6 +101,6 @@ L'adresse de ta salle n'est pas secrète: toute personne qui a le lien peut y en
 
 La salle est effacée une heure après le dernier changement, une fois que plus personne n'y est connecté. Pour ton prochain tournage, ouvre une nouvelle salle et colle ton texte.
 
-Le téléprompteur est gratuit, sans compte et sans publicité, et son code est ouvert sur [GitHub](https://github.com/les-bunkers/teleprompter). Cette version défile à la vitesse que tu règles: elle ne suit pas ta voix.
+Le téléprompteur est gratuit, sans compte et sans publicité, et son code est ouvert sur [GitHub](https://github.com/les-bunkers/teleprompter). Le texte défile à la vitesse que tu règles: le suivi vocal est réservé aux studios Les Bunkers pour l'instant.
 
 [Ouvre une salle](/new?lang=fr), scanne le code QR avec ton téléphone et fais une première lecture avec ton vrai texte.

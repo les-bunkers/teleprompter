@@ -5,7 +5,7 @@ h1: "How to set up a teleprompter with a laptop and a phone"
 lead: "A screen near the lens, a phone and a browser are enough. This guide walks through the setup with this prompter step by step, then covers mirror mode for glass rigs and a clean source for OBS or vMix."
 slug: teleprompter-setup-laptop-phone
 alt: installer-un-teleprompteur-ordinateur-telephone
-updated: 2026-12-03
+updated: 2026-12-11
 faq:
   - q: "Can I use my phone as a teleprompter remote?"
     a: "Yes. Open a room at /new, then scan the QR code on the empty prompter with your phone. The phone can play and pause, change the speed, step back or forward, edit the text and change the settings."
@@ -30,7 +30,7 @@ Go to [/new](/new). It creates a room with a random name and redirects you to it
 
 ## Step 2: Connect your phone
 
-While the prompter has no script, it shows a QR code. Scan it with your phone's camera and the remote opens. If you already pasted a script, open the room URL on the phone and add /remote at the end, for example `teleprompter.bunkers.studio/your-room/remote`.
+While the prompter has no script, it shows a QR code. Scan it with your phone's camera and the remote opens. If you already pasted a script, click Phone in the bar at the bottom of the prompter to see the code again.
 
 The remote plays and pauses, changes the speed, steps back or forward, edits the text and opens the settings. Editing from the phone lets you fix a typo between takes without getting up.
 
@@ -73,6 +73,7 @@ These shortcuts work on the prompter screen:
 | Left / Right | Step back or forward |
 | Esc | Back to the top |
 | + / - | Change the font size |
+| F | Full screen |
 | Mouse wheel | Scroll by hand |
 
 Do one full practice read with the screen in its final position before the first take. It shows you whether the font size, margins and speed work from your seat.
@@ -83,13 +84,13 @@ Every device on the same room URL stays in sync. You can run the prompter on a l
 
 ## Mirror mode for beam-splitter glass
 
-A beam-splitter rig puts a sheet of angled glass in front of the lens. The camera shoots through the glass while you read a screen reflected in it, and the reflection reverses the text. Add `?mirror=1` to the room URL on the screen under the glass, like this: `teleprompter.bunkers.studio/your-room?mirror=1`.
+A beam-splitter rig puts a sheet of angled glass in front of the lens. The camera shoots through the glass while you read a screen reflected in it, and the reflection reverses the text. On the screen under the glass, turn on "Mirror the text" in the settings, or add `?mirror=1` to the room URL, like this: `teleprompter.bunkers.studio/your-room?mirror=1`.
 
-The parameter only affects the device that opens that URL. The phone remote and any other screen in the room keep normal text.
+Only that screen flips. The phone remote and any other screen in the room keep normal text.
 
 ## A clean prompter in OBS or vMix
 
-If OBS or vMix drives your prompter screen, for example through a projector or an external output, add the room as a browser source with `?hud=0` at the end of the URL. That hides the controls and leaves only the text. `?hud=1` brings them back. A 1920 × 1080 source matches the width the prompter lays its text out against.
+If OBS or vMix drives your prompter screen, for example through a projector or an external output, add the room as a browser source with `?hud=0` at the end of the URL. That hides the controls and leaves only the text. `?hud=1` keeps them on screen all the time. A 1920 × 1080 source matches the width the prompter lays its text out against.
 
 Run the scroll from your phone or from a browser window on the same room. To combine parameters, join them with an ampersand: `?hud=0&mirror=1`.
 

@@ -1,0 +1,387 @@
+/* The phone remote: made for one thumb, in the dark, without looking. */
+
+html,
+body {
+	height: 100%;
+	overscroll-behavior: none;
+}
+body {
+	background:
+		radial-gradient(90% 46% at 100% 0%, rgba(60, 175, 120, 0.22), transparent 72%) no-repeat fixed,
+		var(--ground);
+}
+
+.remote {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(10px, 1.8svh, 16px);
+	width: 100%;
+	max-width: 460px;
+	min-height: 100svh;
+	margin-inline: auto;
+	padding: calc(10px + env(safe-area-inset-top)) 20px calc(10px + env(safe-area-inset-bottom));
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.room {
+	display: inline-flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+	height: 44px;
+	padding: 0 10px 0 2px;
+	border-radius: 8px;
+	font-weight: 700;
+	font-size: 1.0625rem;
+	color: var(--text);
+	text-decoration: none;
+	transition:
+		color var(--t-out) var(--ease),
+		scale var(--t-out) var(--ease);
+}
+@media (hover: hover) {
+	.room:hover {
+		color: var(--green-hi);
+		transition-duration: var(--t-in);
+	}
+}
+.room:active {
+	scale: 0.97;
+	transition-duration: var(--t-press);
+}
+.room span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.dot {
+	transition: background-color var(--t-out) var(--ease);
+}
+.dot.off {
+	background: var(--warn);
+}
+.head .b {
+	color: var(--text-2);
+}
+
+.read {
+	display: flex;
+	align-items: baseline;
+	gap: 9px;
+	min-height: 2.25rem;
+	color: var(--text-3);
+}
+.read b {
+	font: 700 1.75rem/1.25 var(--sans);
+	font-variant-numeric: tabular-nums;
+	color: var(--text);
+}
+.bar {
+	height: 5px;
+	margin-top: 6px;
+	border-radius: 3px;
+	background: var(--raise-2);
+	overflow: hidden;
+}
+.bar i {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--green);
+	transform: scaleX(0);
+	transform-origin: 0 0;
+	transition: transform 1s linear;
+}
+
+.notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	background: rgba(255, 196, 107, 0.14);
+	color: #ffdca6;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.notice p {
+	text-wrap: pretty;
+}
+/* Nothing wrong, just nothing to read yet */
+.notice.calm {
+	background: var(--raise);
+	color: var(--text);
+}
+
+/* ---------- play ---------- */
+
+.pad {
+	display: grid;
+	flex: 1 1 auto;
+	place-items: center;
+	min-height: 150px;
+	max-height: 400px;
+}
+.play {
+	display: grid;
+	place-items: center;
+	width: min(62vw, 29svh, 250px);
+	aspect-ratio: 1;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--green);
+	color: var(--ink);
+	box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.75);
+	cursor: pointer;
+	transition:
+		background-color var(--t-out) var(--ease),
+		color var(--t-out) var(--ease),
+		scale var(--t-out) var(--ease);
+}
+@media (hover: hover) {
+	.play:hover {
+		background: var(--green-hover);
+		transition-duration: var(--t-in);
+	}
+}
+.play:active {
+	background: var(--green-press);
+	scale: 0.95;
+	transition-duration: var(--t-press);
+}
+.play:focus-visible {
+	outline-offset: 5px;
+}
+.play-face {
+	width: 42%;
+	aspect-ratio: 1;
+}
+.play .i {
+	width: 100%;
+	height: 100%;
+}
+.i-pause,
+body.active .i-play {
+	display: none;
+}
+body.active .i-pause {
+	display: block;
+}
+/* Nothing to play on: there, but it won't do anything */
+body.idle .play {
+	background: rgba(76, 175, 80, 0.28);
+	color: #a3b5ab;
+}
+
+/* ---------- rows ---------- */
+
+.mode button {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 44px;
+}
+/* Nothing to play: the controls are there, and say they wait */
+.mode,
+.row .b {
+	transition:
+		background-color var(--t-out) var(--ease),
+		color var(--t-out) var(--ease),
+		scale var(--t-out) var(--ease),
+		opacity var(--t-out) var(--ease);
+}
+body.idle .mode,
+body.idle .row .b {
+	opacity: 0.5;
+}
+/* A notice takes room: the play button gives some back */
+body:has(#notice:not([hidden])) .play {
+	width: min(62vw, 24svh, 250px);
+}
+.row {
+	display: grid;
+	grid-template-columns: 1fr minmax(96px, 1fr) 1fr;
+	align-items: center;
+	gap: 10px;
+}
+.row.two {
+	grid-template-columns: 1fr 1fr;
+}
+.big {
+	height: clamp(52px, 8.4svh, 64px);
+	border-radius: 12px;
+	font-size: 1.0625rem;
+}
+.big .i {
+	width: 24px;
+	height: 24px;
+}
+.value {
+	display: grid;
+	justify-items: center;
+	line-height: 1.2;
+}
+.value b {
+	font: 700 1.625rem/1.1 var(--sans);
+	font-variant-numeric: tabular-nums;
+}
+.value span {
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-3);
+}
+.voice-row {
+	display: flex;
+	justify-content: center;
+	gap: 11px;
+	height: clamp(52px, 8.4svh, 64px);
+	padding: 0 16px;
+	border-radius: 12px;
+	background: rgba(76, 175, 80, 0.16);
+	font-weight: 600;
+	color: #b7ecb9;
+}
+
+.foot {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 4px;
+}
+.foot .b {
+	flex-direction: column;
+	gap: 6px;
+	height: 60px;
+	padding: 0 4px;
+	font-size: 0.875rem;
+	color: var(--text-2);
+}
+
+/* ---------- sheets ---------- */
+
+.sheet {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	background: var(--ground);
+	padding-bottom: env(safe-area-inset-bottom);
+	opacity: 0;
+	translate: 0 18px;
+	visibility: hidden;
+	transition:
+		opacity var(--t-out) var(--ease),
+		translate var(--t-out) var(--ease),
+		visibility var(--t-out);
+}
+.sheet.on {
+	opacity: 1;
+	translate: 0 0;
+	visibility: visible;
+}
+.sheet-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: calc(8px + env(safe-area-inset-top)) 14px 8px 8px;
+	border-bottom: 1px solid var(--line);
+}
+.sheet-head h1 {
+	flex: 1 1 auto;
+	font: 700 1.1875rem/1.2 var(--sans);
+}
+.sheet > .notice {
+	margin: 10px 14px;
+}
+.sheet .editor-text {
+	flex: 1 1 0;
+	padding: 20px 20px 40px;
+	background: var(--screen);
+	font-size: 1.125rem;
+}
+.sheet-foot {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 4px;
+	padding: 6px 12px;
+}
+.sheet-foot .b {
+	flex-direction: column;
+	gap: 6px;
+	height: 60px;
+	padding: 0 12px;
+	font-size: 0.875rem;
+	color: var(--text-2);
+}
+.sheet-body {
+	width: 100%;
+	max-width: 520px;
+	margin-inline: auto;
+	padding: 12px 20px 40px;
+	overflow-y: auto;
+}
+.sheet-body .seg button {
+	height: 44px;
+}
+.pop {
+	width: min(360px, calc(100vw - 40px));
+}
+
+/* Sideways, or a very short window: two columns */
+@media (max-height: 560px) and (orientation: landscape) {
+	.remote {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+		grid-template-rows: repeat(4, 1fr);
+		align-items: center;
+		gap: 6px 36px;
+		max-width: 900px;
+		height: 100svh;
+		min-height: 0;
+		padding-inline: max(20px, env(safe-area-inset-left));
+	}
+	.head,
+	.status {
+		grid-column: 1;
+	}
+	.notice {
+		grid-row: 2;
+		grid-column: 1;
+	}
+	.status {
+		grid-row: 2;
+	}
+	.pad {
+		grid-row: 3 / span 2;
+		grid-column: 1;
+		min-height: 0;
+	}
+	.play {
+		width: min(30vw, 40svh);
+	}
+	.mode {
+		grid-row: 1;
+		grid-column: 2;
+	}
+	#speed,
+	#voice-row {
+		grid-row: 2;
+		grid-column: 2;
+	}
+	.row.two {
+		grid-row: 3;
+		grid-column: 2;
+	}
+	.foot {
+		grid-row: 4;
+		grid-column: 2;
+	}
+}

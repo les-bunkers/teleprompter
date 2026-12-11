@@ -1,7 +1,8 @@
 // HTML templates for the generated pages. Plain template literals, no framework.
 import { SITE, REPO, STUDIOS } from "../content/site.mjs";
+import { gate } from "./analytics-gate.mjs";
 
-const ASSET_V = "2026120301"; // bump when site.css / site.js change (long cache)
+const ASSET_V = "2026121101"; // bump when site.css / site.js change (long cache)
 
 export const esc = (s) =>
 	String(s ?? "")
@@ -94,6 +95,7 @@ ${body}
 </main>
 ${footer(c)}
 <script src="/assets/site.js?v=${ASSET_V}" defer></script>
+${gate()}
 </body>
 </html>
 `;
@@ -141,7 +143,7 @@ function stage(c) {
     <div class="lid">
       <span class="cam" aria-hidden="true"></span>
       <div class="screen">
-        <div class="screen-bar"><span class="dot" aria-hidden="true"></span><span class="room">${esc(h.phoneRoom)}</span><span class="count" data-count>1 / ${h.demoLines.length}</span></div>
+        <div class="screen-bar"><span class="dot" aria-hidden="true"></span><span class="room">${esc(h.phoneRoom)}</span><span class="count" data-count>0:20</span></div>
         <div class="script" data-script aria-live="off"><div class="script-track" data-track>${lines}</div></div>
       </div>
     </div>
@@ -157,7 +159,7 @@ function stage(c) {
         <button class="p-btn" type="button" data-act="slower"><span>${esc(h.phoneSlower)}</span>${icon.minus}</button>
         <button class="p-btn" type="button" data-act="faster"><span>${esc(h.phoneFaster)}</span>${icon.plus}</button>
       </div>
-      <div class="p-readout"><span>${esc(h.speed)}</span><strong data-speed>1.0×</strong></div>
+      <div class="p-readout" aria-label="${esc(h.speed)}"><strong data-speed>65</strong><span data-wpm="${esc(h.wpm)}">${esc(h.wpm.replace("{n}", "130"))}</span></div>
       <button class="p-btn p-back" type="button" data-act="back">${icon.back}<span>${esc(h.phoneBack)}</span></button>
     </div>
   </div>

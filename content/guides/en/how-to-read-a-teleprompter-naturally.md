@@ -40,7 +40,7 @@ Font size also changes the scroll speed you need. The [words-per-minute guide](/
 
 ## Let the text follow you
 
-In this prompter the text moves in two ways: at a steady speed you set, or when someone moves it from the phone. This public version has no voice follow, so pick the mode that fits the recording.
+In this prompter the text moves in two ways: at a steady speed you set, or when someone moves it from the phone. Voice follow only runs in the Les Bunkers studios for now, so pick the mode that fits the recording.
 
 ### A steady speed
 
