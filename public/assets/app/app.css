@@ -33,6 +33,14 @@
 	--green-hi: #7ad17e;
 	--ink: #0b2210;
 	--warn: #ffc46b;
+	/* Film grain: one noise tile laid over the grounds (start page, panels, the remote), never over
+	   the script being read. Light and dark specks in alpha only: the tone underneath stays put.
+	   Same tile in site.css. */
+	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 0 0 0 -.25' result='a'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0 0 -.275' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='a'/%3E%3CfeMergeNode in='b'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+	/* A surface lit from above: a bright upper edge, for the bar, the editor and the popovers */
+	--edge: inset 0 1px 0 rgba(248, 249, 250, 0.07);
+	/* The same light on the green buttons: a lighter top half over the flat color */
+	--lit: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%);
 	--display: "Atera", "Allo", system-ui, sans-serif;
 	--sans: "Allo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -176,18 +184,20 @@ select {
 .b-quiet:active {
 	background: var(--raise-3);
 }
+/* Lit from above in every state it can be pressed in (.b:hover and .b:active reset the image) */
 .b-go {
-	background: var(--green);
+	background: var(--green) var(--lit);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 	color: var(--ink);
 	font-weight: 700;
 }
 @media (hover: hover) {
 	.b-go:hover {
-		background: var(--green-hover);
+		background: var(--green-hover) var(--lit);
 	}
 }
 .b-go:active {
-	background: var(--green-press);
+	background: var(--green-press) var(--lit);
 }
 .b:disabled {
 	background: var(--raise);
@@ -195,9 +205,10 @@ select {
 	cursor: default;
 	scale: 1;
 }
-/* Still the green action, clearly not ready yet */
+/* Still the green action, clearly not ready yet: flat, without the light */
 .b-go:disabled {
 	background: rgba(76, 175, 80, 0.22);
+	box-shadow: none;
 	color: #9fc7a2;
 }
 .b-lg {
@@ -549,8 +560,9 @@ select option {
 	padding: 22px;
 	border: 0;
 	border-radius: 12px;
-	background: var(--pop);
+	background: linear-gradient(180deg, #223746, var(--pop) 140px);
 	box-shadow:
+		var(--edge),
 		0 24px 60px -12px rgba(0, 0, 0, 0.7),
 		0 4px 14px rgba(0, 0, 0, 0.3);
 	color: var(--text);

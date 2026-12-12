@@ -36,6 +36,10 @@
 	--ink: #0b2210;
 	--ink-2: #173d1c;
 	--radius: 10px;
+	/* Film grain: one noise tile laid over every ground, so flat fields get a tooth and soft
+	   gradients do not band. Light and dark specks in alpha only: the tone underneath stays put.
+	   Same tile in app.css. */
+	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch' result='t'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 0 0 0 -.25' result='a'/%3E%3CfeColorMatrix in='t' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0 0 -.275' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='a'/%3E%3CfeMergeNode in='b'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
 	--side: max(20px, 4.75vw);
 	--nav-side: max(12px, 4.17vw);
 	--nav-h: clamp(44px, 3.39vw, 60px);
@@ -62,6 +66,7 @@ html {
 	text-size-adjust: 100%;
 	background: var(--ground);
 	scroll-padding-top: calc(var(--header-h) + 16px);
+	scrollbar-color: #3b4d5a #111e28;
 }
 
 body {
@@ -70,11 +75,14 @@ body {
 	font: 400 1.0625rem/1.6 var(--sans);
 	font-optical-sizing: auto;
 	color: var(--text);
+	/* The top of every page: light from the upper right, falling off into the ground */
 	background:
-		radial-gradient(48% 62% at 104% 2%, rgba(60, 175, 120, 0.2), transparent 70%) no-repeat,
+		var(--grain),
+		radial-gradient(48% 62% at 104% 2%, rgba(60, 175, 120, 0.24), transparent 70%) no-repeat,
 		radial-gradient(30% 45% at 0% 32%, rgba(70, 120, 135, 0.22), transparent 70%) no-repeat,
+		linear-gradient(180deg, #1d303d, var(--ground)) no-repeat,
 		var(--ground);
-	background-size: 100% 1100px, 100% 1100px, auto;
+	background-size: auto, 100% 1100px, 100% 1100px, 100% 1100px, auto;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	overflow-x: clip;
@@ -186,17 +194,22 @@ a {
 	transition-duration: var(--t-in);
 }
 
+/* Lit from above: a lighter top half and a bright upper edge over the flat green */
 .btn-go {
-	background: var(--green);
+	background: var(--green) linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%);
 	color: var(--ink);
-	box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.28),
+		0 0 0 0 rgba(0, 0, 0, 0);
 }
 .btn-go:hover {
-	background: var(--green-hover);
-	box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
+	background-color: var(--green-hover);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.28),
+		0 10px 24px -12px rgba(0, 0, 0, 0.65);
 }
 .btn-go:active {
-	background: var(--green-press);
+	background-color: var(--green-press);
 }
 .btn-sm {
 	height: 37px;
@@ -609,7 +622,8 @@ a {
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: #55b85b;
+	/* lit from above, like the real remote's play button */
+	background: #55b85b linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, 0.07));
 	color: #0b2016;
 	cursor: pointer;
 	transition: background-color var(--t-out) var(--ease), scale var(--t-out) var(--ease), box-shadow var(--t-out) var(--ease);
@@ -630,13 +644,13 @@ a {
 	display: block;
 }
 .p-play:hover {
-	background: var(--green-hover);
+	background-color: var(--green-hover);
 	box-shadow: 0 0 0 3cqw rgba(248, 249, 250, 0.07);
 	transition-duration: var(--t-in);
 }
 .p-play:active {
 	scale: 0.94;
-	background: var(--green-press);
+	background-color: var(--green-press);
 	transition-duration: var(--t-press);
 }
 .p-row {
@@ -714,7 +728,9 @@ a {
 /* ---------- landing sections ---------- */
 
 .band {
-	background: var(--band);
+	background:
+		var(--grain),
+		linear-gradient(180deg, #13212c, var(--band) 70%);
 }
 .steps {
 	padding: clamp(56px, 5.4vw, 96px) 0 clamp(64px, 7vw, 120px);
@@ -836,7 +852,10 @@ code {
 
 .band-green {
 	margin-top: clamp(64px, 7vw, 120px);
-	background: var(--green);
+	/* never darker than --green-press: the ink text needs its 4.5:1 in every corner */
+	background:
+		var(--grain),
+		linear-gradient(120deg, #5cbd60, var(--green) 46%, var(--green-press));
 	color: var(--ink);
 }
 .studio {
@@ -992,8 +1011,9 @@ code {
 .close {
 	padding: clamp(72px, 8vw, 140px) 0;
 	background:
-		radial-gradient(50% 90% at 50% 120%, rgba(76, 175, 80, 0.22), transparent 70%),
-		var(--band);
+		var(--grain),
+		radial-gradient(50% 90% at 50% 120%, rgba(76, 175, 80, 0.24), transparent 70%),
+		linear-gradient(180deg, #13212c, var(--band) 60%);
 }
 .close-in {
 	display: grid;
@@ -1007,7 +1027,7 @@ code {
 
 .footer {
 	border-top: 1px solid var(--line);
-	background: var(--band);
+	background: var(--grain), var(--band);
 }
 .footer-in {
 	display: flex;
@@ -1343,6 +1363,7 @@ code {
 	background: var(--screen);
 	box-shadow: inset 0 0 0 1px var(--line-2);
 	color: var(--text);
+	caret-color: var(--green-hi);
 	font: 400 1rem/1.55 var(--sans);
 	resize: vertical;
 	transition: box-shadow var(--t-out) var(--ease);

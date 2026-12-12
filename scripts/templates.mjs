@@ -2,7 +2,7 @@
 import { SITE, REPO, STUDIOS } from "../content/site.mjs";
 import { gate } from "./analytics-gate.mjs";
 
-const ASSET_V = "2026121101"; // bump when site.css / site.js change (long cache)
+const ASSET_V = "2026121102"; // bump when site.css / site.js change (long cache)
 
 export const esc = (s) =>
 	String(s ?? "")
